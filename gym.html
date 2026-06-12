@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TITAN FITNESS — Forge Your Legacy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --titan-void: #0a0a0f;
+  --titan-nebula: #1a0a2e;
+  --titan-plasma: #ff3d00;
+  --titan-electric: #00f0ff;
+  --titan-gold: #ffd700;
+  --titan-iron: #2a2a3a;
+  --titan-steam: rgba(255,255,255,0.05);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--titan-void);
+  color:#fff;
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+}
+#hero-canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100vw;height:100vh;
+  z-index:0;
+  pointer-events:none;
+}
+#main-content{position:relative;z-index:1;}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 3rem;
+  background:rgba(10,10,15,0.5);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,61,0,0.15);
+  transition:all 0.4s;
+}
+.nav-logo{
+  font-family:'Orbitron',sans-serif;
+  font-weight:900;font-size:1.4rem;
+  background:linear-gradient(90deg,var(--titan-plasma),var(--titan-electric));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:0.1em;
+}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  color:rgba(255,255,255,0.7);text-decoration:none;
+  font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;
+  background:var(--titan-plasma);transform:scaleX(0);transition:transform 0.3s;
+}
+.nav-links a:hover{color:var(--titan-electric);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-cta{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  padding:0.5rem 1.5rem;font-size:0.9rem;letter-spacing:0.1em;
+  border:1px solid var(--titan-plasma);color:var(--titan-plasma);
+  background:transparent;cursor:pointer;text-transform:uppercase;
+  transition:all 0.3s;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+.nav-cta:hover{background:var(--titan-plasma);color:#fff;box-shadow:0 0 30px rgba(255,61,0,0.5);}
+
+/* HERO */
+#hero{
+  height:100vh;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.hero-content{
+  text-align:center;position:relative;z-index:2;
+  pointer-events:all;
+}
+.hero-eyebrow{
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:1rem;letter-spacing:0.5em;text-transform:uppercase;
+  color:var(--titan-electric);
+  text-shadow:0 0 20px var(--titan-electric);
+  margin-bottom:1rem;
+  opacity:0;transform:translateY(20px);
+}
+.hero-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(4rem,15vw,16rem);
+  line-height:0.85;
+  color:var(--titan-plasma);
+  text-shadow:0 0 40px var(--titan-plasma),0 0 80px rgba(255,61,0,0.3),
+              0 10px 0 rgba(255,61,0,0.15),0 20px 0 rgba(255,61,0,0.08);
+  letter-spacing:-0.02em;
+  opacity:0;transform:scale(0.8);
+}
+.hero-sub{
+  font-family:'Orbitron',sans-serif;font-weight:400;
+  font-size:clamp(1.5rem,4vw,3.5rem);
+  color:rgba(255,255,255,0.5);
+  letter-spacing:0.3em;
+  margin-top:0.5rem;
+  opacity:0;
+}
+.hero-tagline{
+  font-family:'Inter',sans-serif;font-weight:300;
+  font-size:1.1rem;color:rgba(255,255,255,0.6);
+  margin-top:2rem;letter-spacing:0.05em;
+  opacity:0;
+}
+.hero-cta-wrap{margin-top:3rem;opacity:0;}
+.hero-cta{
+  position:relative;display:inline-block;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:1rem;letter-spacing:0.2em;text-transform:uppercase;
+  padding:1.1rem 3rem;color:#fff;
+  background:linear-gradient(135deg,rgba(255,61,0,0.15),rgba(0,240,255,0.1));
+  border:1px solid transparent;
+  background-clip:padding-box;
+  cursor:pointer;text-decoration:none;
+  transition:all 0.4s;
+  overflow:hidden;
+}
+.hero-cta::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--titan-plasma),var(--titan-electric));
+  z-index:-1;margin:-1px;
+  border-radius:inherit;
+}
+.hero-cta::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,61,0,0),rgba(255,61,0,0.3));
+  opacity:0;transition:opacity 0.3s;
+}
+.hero-cta:hover::after{opacity:1;}
+.hero-cta:hover{
+  box-shadow:0 0 60px rgba(255,61,0,0.4),0 0 120px rgba(0,240,255,0.2);
+  transform:translateY(-2px);
+}
+.scroll-indicator{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  opacity:0;
+}
+.scroll-indicator span{
+  font-family:'Rajdhani',sans-serif;font-size:0.7rem;
+  letter-spacing:0.3em;color:rgba(255,255,255,0.4);text-transform:uppercase;
+}
+.scroll-chevrons{display:flex;flex-direction:column;gap:4px;}
+.scroll-chevrons i{
+  display:block;width:12px;height:12px;
+  border-right:1px solid rgba(255,61,0,0.6);
+  border-bottom:1px solid rgba(255,61,0,0.6);
+  transform:rotate(45deg);
+  animation:chevronPulse 1.5s ease-in-out infinite;
+}
+.scroll-chevrons i:nth-child(2){animation-delay:0.2s;opacity:0.6;}
+.scroll-chevrons i:nth-child(3){animation-delay:0.4s;opacity:0.3;}
+@keyframes chevronPulse{0%,100%{opacity:0.3}50%{opacity:1}}
+
+/* SECTIONS GENERAL */
+.section{
+  position:relative;z-index:2;
+  min-height:100vh;
+}
+.glass-panel{
+  background:rgba(10,10,15,0.75);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,61,0,0.12);
+  border-radius:4px;
+}
+.section-label{
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:0.75rem;letter-spacing:0.4em;text-transform:uppercase;
+  color:var(--titan-electric);margin-bottom:1rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.section-label::before{
+  content:'';display:block;width:40px;height:1px;
+  background:var(--titan-electric);box-shadow:0 0 10px var(--titan-electric);
+}
+.section-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(2.5rem,5vw,5rem);
+  text-shadow:0 0 40px var(--titan-plasma),0 0 80px rgba(255,61,0,0.3);
+  line-height:1;
+}
+.plasma-underline{
+  display:inline-block;position:relative;
+}
+.plasma-underline::after{
+  content:'';position:absolute;bottom:-8px;left:0;width:0;height:2px;
+  background:linear-gradient(90deg,var(--titan-plasma),var(--titan-electric));
+  box-shadow:0 0 20px var(--titan-plasma);
+  transition:width 1s ease;
+}
+.plasma-underline.active::after{width:100%;}
+
+/* SECTION 2 — FORGE */
+#forge{
+  padding:10vh 8vw;
+  background:linear-gradient(180deg,transparent,rgba(26,10,46,0.6),transparent);
+}
+.forge-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:center;
+  margin-top:5rem;
+}
+.forge-stats{
+  display:flex;flex-direction:column;gap:2rem;
+  margin-top:3rem;
+}
+.stat-item{
+  display:flex;align-items:baseline;gap:1rem;
+}
+.stat-num{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:3.5rem;color:var(--titan-plasma);
+  text-shadow:0 0 30px rgba(255,61,0,0.6);
+  line-height:1;
+}
+.stat-suffix{
+  font-family:'Orbitron',sans-serif;font-size:1.5rem;
+  color:var(--titan-electric);
+}
+.stat-label{
+  font-family:'Rajdhani',sans-serif;font-size:0.85rem;
+  letter-spacing:0.2em;color:rgba(255,255,255,0.5);
+  text-transform:uppercase;
+}
+.equipment-cards{
+  display:flex;flex-direction:column;gap:1.5rem;
+}
+.equip-card{
+  padding:1.8rem 2rem;
+  background:rgba(10,10,15,0.8);
+  border:1px solid rgba(255,61,0,0.15);
+  border-left:3px solid var(--titan-plasma);
+  cursor:pointer;transition:all 0.4s;
+  position:relative;overflow:hidden;
+}
+.equip-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,61,0,0.05),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.equip-card:hover::before{opacity:1;}
+.equip-card:hover{
+  transform:translateX(8px);
+  border-left-color:var(--titan-electric);
+  box-shadow:0 0 40px rgba(255,61,0,0.15);
+}
+.equip-card-title{
+  font-family:'Orbitron',sans-serif;font-weight:700;
+  font-size:1.1rem;color:#fff;margin-bottom:0.5rem;
+}
+.equip-card-sub{
+  font-family:'Rajdhani',sans-serif;
+  color:rgba(255,255,255,0.5);font-size:0.9rem;letter-spacing:0.1em;
+}
+.equip-tag{
+  display:inline-block;padding:0.2rem 0.8rem;
+  background:rgba(0,240,255,0.1);border:1px solid rgba(0,240,255,0.3);
+  font-family:'Rajdhani',sans-serif;font-size:0.75rem;letter-spacing:0.1em;
+  color:var(--titan-electric);margin-top:0.8rem;
+}
+
+/* 3D CANVAS */
+#equipment-canvas{
+  width:100%;height:400px;
+  border-radius:4px;overflow:hidden;
+  position:relative;
+}
+
+/* SECTION 3 — CRUCIBLE */
+#crucible{
+  padding:10vh 8vw;
+  position:relative;
+}
+.crucible-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,61,0,0.08),transparent 70%);
+  pointer-events:none;
+}
+.program-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1.5rem;margin-top:5rem;
+}
+.program-card{
+  padding:2.5rem 1.8rem;
+  border-radius:2px;
+  position:relative;overflow:hidden;
+  cursor:pointer;
+  transition:transform 0.4s,box-shadow 0.4s;
+  background:rgba(10,10,15,0.85);
+  border:1px solid rgba(255,255,255,0.05);
+  transform-style:preserve-3d;
+  perspective:1000px;
+}
+.program-card::before{
+  content:'';position:absolute;inset:0;
+  background:var(--card-grad);opacity:0.08;
+  transition:opacity 0.3s;
+}
+.program-card:hover::before{opacity:0.18;}
+.program-card:hover{
+  transform:translateY(-12px) scale(1.02);
+  box-shadow:0 30px 80px rgba(0,0,0,0.5),0 0 40px var(--card-glow);
+}
+.program-icon{
+  font-size:3rem;margin-bottom:1.5rem;
+  display:block;
+  filter:drop-shadow(0 0 15px var(--card-glow));
+  transition:transform 0.4s;
+}
+.program-card:hover .program-icon{transform:scale(1.2) rotate(5deg);}
+.program-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:1.2rem;color:#fff;margin-bottom:0.8rem;
+}
+.program-desc{
+  font-family:'Inter',sans-serif;font-weight:300;
+  font-size:0.9rem;color:rgba(255,255,255,0.6);
+  line-height:1.6;
+}
+.program-border{
+  position:absolute;inset:0;pointer-events:none;
+  border-radius:2px;
+}
+.program-border svg{
+  position:absolute;inset:0;width:100%;height:100%;
+  overflow:visible;
+}
+.program-border rect{
+  fill:none;stroke:var(--card-color);stroke-width:1.5;
+  stroke-dasharray:1000;stroke-dashoffset:1000;
+  transition:stroke-dashoffset 0.8s ease;
+}
+.program-card:hover .program-border rect{stroke-dashoffset:0;}
+.program-card[data-prog="hypertrophy"]{--card-grad:linear-gradient(135deg,#6600cc,#cc00ff);--card-glow:rgba(153,0,255,0.4);--card-color:#9900ff;}
+.program-card[data-prog="strength"]{--card-grad:linear-gradient(135deg,#cc1100,#ff3d00);--card-glow:rgba(255,61,0,0.4);--card-color:#ff3d00;}
+.program-card[data-prog="conditioning"]{--card-grad:linear-gradient(135deg,#006699,#00f0ff);--card-glow:rgba(0,240,255,0.4);--card-color:#00f0ff;}
+.program-card[data-prog="mobility"]{--card-grad:linear-gradient(135deg,#996600,#ffd700);--card-glow:rgba(255,215,0,0.4);--card-color:#ffd700;}
+.program-badge{
+  display:inline-block;padding:0.3rem 1rem;
+  font-family:'Rajdhani',sans-serif;font-size:0.75rem;letter-spacing:0.15em;
+  color:var(--card-color);border:1px solid var(--card-color);
+  opacity:0.8;margin-top:1.2rem;text-transform:uppercase;
+}
+
+/* SECTION 4 — PROOF */
+#proof{padding:10vh 8vw;}
+.testimonial-marquee{
+  overflow:hidden;margin-top:4rem;position:relative;
+}
+.testimonial-marquee::before,.testimonial-marquee::after{
+  content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;
+}
+.testimonial-marquee::before{left:0;background:linear-gradient(90deg,var(--titan-void),transparent);}
+.testimonial-marquee::after{right:0;background:linear-gradient(-90deg,var(--titan-void),transparent);}
+.marquee-track{
+  display:flex;gap:1.5rem;
+  animation:marqueeScroll 30s linear infinite;
+  width:max-content;
+}
+.marquee-track:hover{animation-play-state:paused;}
+@keyframes marqueeScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.testimonial-card{
+  flex-shrink:0;width:320px;padding:2rem;
+  background:rgba(10,10,15,0.85);
+  border:1px solid rgba(255,61,0,0.1);
+  position:relative;
+}
+.testimonial-card::before{
+  content:'\201C';position:absolute;top:-0.5rem;left:1.5rem;
+  font-size:5rem;color:var(--titan-plasma);opacity:0.2;
+  font-family:'Orbitron',sans-serif;line-height:1;
+}
+.testimonial-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--titan-plasma),var(--titan-electric));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;
+  margin-bottom:1rem;position:relative;
+}
+.testimonial-avatar::after{
+  content:'';position:absolute;inset:-2px;
+  border-radius:50%;
+  background:conic-gradient(var(--titan-plasma),var(--titan-electric),var(--titan-plasma));
+  z-index:-1;animation:rotateBorder 3s linear infinite;
+}
+@keyframes rotateBorder{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.testimonial-text{
+  font-family:'Inter',sans-serif;font-size:0.9rem;
+  color:rgba(255,255,255,0.75);line-height:1.7;margin-bottom:1rem;
+}
+.testimonial-name{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.85rem;letter-spacing:0.1em;color:var(--titan-electric);
+}
+.testimonial-result{
+  font-family:'Rajdhani',sans-serif;font-size:0.8rem;
+  color:var(--titan-gold);letter-spacing:0.05em;
+}
+.stars{color:var(--titan-gold);font-size:0.8rem;margin-bottom:0.8rem;}
+
+/* Tabs */
+.week-tabs{
+  display:flex;gap:1rem;margin-bottom:3rem;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+  padding-bottom:0;
+}
+.week-tab{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.9rem;letter-spacing:0.15em;
+  color:rgba(255,255,255,0.4);padding:0.8rem 1.5rem;
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.3s;text-transform:uppercase;
+  background:none;border:none;border-bottom:2px solid transparent;
+}
+.week-tab.active{color:var(--titan-plasma);border-bottom-color:var(--titan-plasma);}
+.week-tab:hover{color:rgba(255,255,255,0.8);}
+.proof-content{
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;
+}
+.transformation-display{
+  position:relative;height:400px;
+  background:rgba(10,10,15,0.6);
+  border:1px solid rgba(255,61,0,0.15);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.transform-visual{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,rgba(255,61,0,0.1),rgba(0,240,255,0.05));
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:1rem;
+}
+.transform-week-label{
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:3rem;
+  color:var(--titan-plasma);text-shadow:0 0 40px rgba(255,61,0,0.6);
+}
+.transform-desc{
+  font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:0.2em;
+  color:rgba(255,255,255,0.5);text-transform:uppercase;
+}
+.progress-bars{display:flex;flex-direction:column;gap:1.5rem;}
+.progress-item{}
+.progress-label-row{
+  display:flex;justify-content:space-between;margin-bottom:0.5rem;
+}
+.progress-label{
+  font-family:'Rajdhani',sans-serif;font-size:0.85rem;
+  letter-spacing:0.1em;color:rgba(255,255,255,0.7);text-transform:uppercase;
+}
+.progress-val{
+  font-family:'Orbitron',sans-serif;font-size:0.85rem;color:var(--titan-electric);
+}
+.progress-track{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--titan-plasma),var(--titan-electric));
+  border-radius:2px;width:0;transition:width 1.5s ease;
+  box-shadow:0 0 10px rgba(255,61,0,0.5);
+}
+
+/* SECTION 5 — SANCTUM */
+#sanctum{padding:10vh 8vw;position:relative;}
+.sanctum-bg-anim{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(255,61,0,0.06),transparent 50%),
+             radial-gradient(ellipse at 70% 30%,rgba(0,240,255,0.04),transparent 50%);
+  pointer-events:none;
+}
+.gym-floor-plan{
+  position:relative;width:100%;height:500px;
+  background:rgba(10,10,15,0.8);
+  border:1px solid rgba(255,61,0,0.1);
+  border-radius:4px;overflow:hidden;margin-top:4rem;
+}
+.floor-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,61,0,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,61,0,0.06) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.scanline-overlay{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,transparent 2px,
+    rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 4px
+  );pointer-events:none;z-index:2;
+}
+.vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(10,10,15,0.8));
+  pointer-events:none;z-index:3;
+}
+.gym-zone{
+  position:absolute;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;cursor:pointer;
+  transition:all 0.3s;
+}
+.gym-zone-pulse{
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,61,0,0.15);
+  border:1px solid rgba(255,61,0,0.4);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  transition:all 0.3s;
+  font-size:1.5rem;
+}
+.gym-zone-pulse::before{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1px solid rgba(255,61,0,0.3);
+  animation:zonePulse 2s ease-in-out infinite;
+}
+.gym-zone-pulse::after{
+  content:'';position:absolute;inset:-16px;border-radius:50%;
+  border:1px solid rgba(255,61,0,0.15);
+  animation:zonePulse 2s ease-in-out infinite 0.5s;
+}
+@keyframes zonePulse{
+  0%,100%{transform:scale(1);opacity:0.6}
+  50%{transform:scale(1.2);opacity:1}
+}
+.gym-zone:hover .gym-zone-pulse{
+  background:rgba(255,61,0,0.3);
+  box-shadow:0 0 40px rgba(255,61,0,0.5);
+}
+.gym-zone-label{
+  font-family:'Rajdhani',sans-serif;font-size:0.75rem;
+  letter-spacing:0.15em;color:rgba(255,255,255,0.7);
+  margin-top:0.8rem;text-transform:uppercase;text-align:center;
+}
+.zone-tooltip{
+  position:absolute;background:rgba(10,10,15,0.95);
+  border:1px solid rgba(255,61,0,0.3);
+  padding:1rem 1.2rem;border-radius:2px;
+  font-family:'Rajdhani',sans-serif;
+  pointer-events:none;opacity:0;transition:opacity 0.3s;
+  white-space:nowrap;z-index:10;
+  bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+}
+.gym-zone:hover .zone-tooltip{opacity:1;}
+.zone-tooltip-title{font-size:0.9rem;font-weight:700;color:var(--titan-electric);letter-spacing:0.1em;}
+.zone-tooltip-desc{font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.3rem;}
+.facility-features{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem;
+}
+.feature-item{
+  padding:1.5rem;background:rgba(10,10,15,0.7);
+  border:1px solid rgba(255,255,255,0.05);
+  border-top:2px solid var(--titan-plasma);
+  transition:all 0.3s;
+}
+.feature-item:hover{
+  border-top-color:var(--titan-electric);
+  box-shadow:0 -4px 20px rgba(0,240,255,0.15);
+}
+.feature-icon{font-size:2rem;margin-bottom:1rem;}
+.feature-title{
+  font-family:'Orbitron',sans-serif;font-weight:700;
+  font-size:0.9rem;color:#fff;margin-bottom:0.5rem;
+}
+.feature-desc{
+  font-family:'Inter',sans-serif;font-size:0.85rem;
+  color:rgba(255,255,255,0.5);line-height:1.6;
+}
+
+/* SECTION 6 — PRICING */
+#pricing{padding:10vh 8vw;}
+.pricing-grid{
+  display:grid;grid-template-columns:1fr 1.1fr 1fr;
+  gap:1.5rem;margin-top:5rem;align-items:start;
+}
+.price-card{
+  padding:2.5rem 2rem;
+  background:rgba(10,10,15,0.85);
+  border:1px solid rgba(255,255,255,0.08);
+  position:relative;overflow:hidden;
+  transition:all 0.5s;
+  animation-fill-mode:both;
+}
+.price-card.featured{
+  border-color:rgba(255,61,0,0.3);
+  box-shadow:0 0 60px rgba(255,61,0,0.1),inset 0 0 60px rgba(255,61,0,0.03);
+}
+.price-card:not(.featured):hover{
+  transform:translateY(-8px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.5);
+  border-color:rgba(255,61,0,0.2);
+}
+.price-card.featured:hover{
+  transform:translateY(-12px);
+  box-shadow:0 40px 80px rgba(255,61,0,0.2);
+}
+.price-badge{
+  position:absolute;top:0;right:0;
+  background:linear-gradient(135deg,var(--titan-plasma),#ff6d00);
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.7rem;letter-spacing:0.15em;padding:0.4rem 1rem;
+  text-transform:uppercase;
+  clip-path:polygon(0 0,100% 0,100% 100%,10px 100%);
+}
+.price-tier{
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.8rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:rgba(255,255,255,0.4);margin-bottom:1.5rem;
+}
+.price-name{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:1.8rem;color:#fff;margin-bottom:1rem;
+}
+.price-amount{
+  display:flex;align-items:baseline;gap:0.3rem;margin-bottom:0.5rem;
+}
+.price-currency{
+  font-family:'Orbitron',sans-serif;font-size:1.2rem;
+  color:var(--titan-plasma);
+}
+.price-num{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:3.5rem;color:#fff;line-height:1;
+}
+.price-period{
+  font-family:'Rajdhani',sans-serif;font-size:0.9rem;
+  color:rgba(255,255,255,0.4);
+}
+.price-old{
+  font-family:'Rajdhani',sans-serif;font-size:1rem;
+  color:rgba(255,255,255,0.3);text-decoration:line-through;
+  margin-bottom:1.5rem;
+}
+.price-divider{
+  height:1px;background:linear-gradient(90deg,transparent,rgba(255,61,0,0.3),transparent);
+  margin:1.5rem 0;
+}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:0.8rem;margin-bottom:2rem;}
+.price-feature{
+  display:flex;align-items:center;gap:0.8rem;
+  font-family:'Rajdhani',sans-serif;font-size:0.9rem;
+  color:rgba(255,255,255,0.7);letter-spacing:0.05em;
+}
+.price-check{
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,var(--titan-plasma),var(--titan-electric));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.65rem;flex-shrink:0;
+}
+.price-check svg{
+  width:10px;height:10px;
+  stroke:#fff;stroke-width:2.5;fill:none;
+  stroke-dasharray:20;stroke-dashoffset:20;
+  transition:stroke-dashoffset 1s ease;
+}
+.price-check.drawn svg{stroke-dashoffset:0;}
+.price-cta{
+  width:100%;padding:1rem;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.9rem;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.4s;position:relative;overflow:hidden;
+}
+.price-cta.primary{
+  background:linear-gradient(135deg,var(--titan-plasma),#ff6d00);
+  border:none;color:#fff;
+  box-shadow:0 0 30px rgba(255,61,0,0.3);
+}
+.price-cta.primary:hover{
+  box-shadow:0 0 60px rgba(255,61,0,0.5);
+  transform:scale(1.02);
+}
+.price-cta.secondary{
+  background:transparent;
+  border:1px solid rgba(255,61,0,0.3);color:rgba(255,255,255,0.7);
+}
+.price-cta.secondary:hover{
+  border-color:var(--titan-plasma);color:#fff;
+  background:rgba(255,61,0,0.08);
+}
+.featured-glow{
+  position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,61,0,0.06),transparent 60%);
+  pointer-events:none;animation:featuredPulse 3s ease-in-out infinite;
+}
+@keyframes featuredPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+
+/* SECTION 7 — ASCENSION */
+#ascension{
+  min-height:100vh;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.ascension-inner{
+  text-align:center;position:relative;z-index:2;
+  padding:6rem 2rem;
+}
+.ascension-eyebrow{
+  font-family:'Rajdhani',sans-serif;font-weight:600;
+  font-size:0.9rem;letter-spacing:0.5em;
+  color:rgba(255,255,255,0.3);text-transform:uppercase;
+  margin-bottom:2rem;
+}
+.ascension-title{
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:clamp(2.5rem,6vw,7rem);
+  color:#fff;line-height:1;
+  text-shadow:0 0 60px rgba(255,61,0,0.3);
+  margin-bottom:1rem;
+}
+.ascension-title span{
+  color:var(--titan-plasma);
+  text-shadow:0 0 40px var(--titan-plasma),0 0 80px rgba(255,61,0,0.3);
+}
+.ascension-sub{
+  font-family:'Inter',sans-serif;font-weight:300;
+  font-size:1.1rem;color:rgba(255,255,255,0.5);
+  margin-bottom:4rem;
+}
+.email-form{
+  display:flex;gap:0;max-width:500px;margin:0 auto;
+  position:relative;
+}
+.email-input{
+  flex:1;padding:1.1rem 1.5rem;
+  background:rgba(10,10,15,0.8);
+  border:1px solid rgba(255,61,0,0.3);
+  border-right:none;
+  color:#fff;font-family:'Inter',sans-serif;font-size:0.95rem;
+  outline:none;
+  transition:border-color 0.3s;
+}
+.email-input::placeholder{color:rgba(255,255,255,0.3);}
+.email-input:focus{border-color:var(--titan-electric);}
+.scan-line{
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--titan-electric),transparent);
+  animation:scanAnim 2s ease-in-out infinite;opacity:0;
+  transition:opacity 0.3s;pointer-events:none;
+}
+.email-input:focus ~ .scan-line,
+.email-form:focus-within .scan-line{opacity:1;}
+@keyframes scanAnim{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.email-submit{
+  padding:1.1rem 2rem;
+  background:linear-gradient(135deg,var(--titan-plasma),#ff6d00);
+  border:none;color:#fff;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+  font-size:0.9rem;letter-spacing:0.2em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.3s;
+}
+.email-submit:hover{
+  box-shadow:0 0 40px rgba(255,61,0,0.5);
+  transform:scale(1.02);
+}
+.orbiting-members{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:600px;height:600px;
+  pointer-events:none;
+}
+.orbit-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(255,61,0,0.08);
+  animation:orbitSpin 20s linear infinite;
+}
+.orbit-ring:nth-child(2){
+  inset:60px;
+  border-color:rgba(0,240,255,0.06);
+  animation-duration:30s;animation-direction:reverse;
+}
+.orbit-member{
+  position:absolute;width:44px;height:44px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--titan-plasma),var(--titan-electric));
+  border:2px solid rgba(255,61,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.8rem;
+  box-shadow:0 0 20px rgba(255,61,0,0.3);
+  transform:translate(-50%,-50%);
+}
+@keyframes orbitSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:2;
+  padding:4rem 8vw 2rem;
+  background:rgba(10,10,15,0.95);
+  border-top:1px solid rgba(255,61,0,0.1);
+}
+.footer-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:3rem;margin-bottom:3rem;
+}
+.footer-brand-name{
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.5rem;
+  background:linear-gradient(90deg,var(--titan-plasma),var(--titan-electric));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:1rem;
+}
+.footer-tagline{
+  font-family:'Inter',sans-serif;font-size:0.85rem;
+  color:rgba(255,255,255,0.35);line-height:1.7;
+}
+.footer-heading{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.8rem;
+  letter-spacing:0.2em;text-transform:uppercase;
+  color:rgba(255,255,255,0.4);margin-bottom:1.2rem;
+}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:0.6rem;}
+.footer-links a{
+  font-family:'Rajdhani',sans-serif;font-size:0.9rem;
+  color:rgba(255,255,255,0.5);text-decoration:none;
+  transition:color 0.3s;letter-spacing:0.05em;
+}
+.footer-links a:hover{color:var(--titan-electric);}
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:2rem;border-top:1px solid rgba(255,255,255,0.05);
+}
+.footer-copy{
+  font-family:'Rajdhani',sans-serif;font-size:0.8rem;
+  color:rgba(255,255,255,0.25);letter-spacing:0.1em;
+}
+.social-links{display:flex;gap:1rem;}
+.social-link{
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,0.1);border-radius:50%;
+  color:rgba(255,255,255,0.4);text-decoration:none;
+  font-size:0.8rem;transition:all 0.3s;
+  font-family:'Rajdhani',sans-serif;font-weight:700;
+}
+.social-link:hover{border-color:var(--titan-plasma);color:var(--titan-plasma);box-shadow:0 0 20px rgba(255,61,0,0.3);}
+
+/* Responsive */
+@media(max-width:1024px){
+  .program-grid{grid-template-columns:repeat(2,1fr);}
+  .pricing-grid{grid-template-columns:1fr;max-width:400px;margin:5rem auto 0;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  .forge-grid{grid-template-columns:1fr;}
+  .proof-content{grid-template-columns:1fr;}
+  .program-grid{grid-template-columns:1fr;}
+  .facility-features{grid-template-columns:1fr;}
+  #equipment-canvas{height:250px;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:clamp(3rem,20vw,8rem);}
+}
+
+/* Particles */
+#particle-burst-container{
+  position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;
+}
+.burst-particle{
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:var(--titan-plasma);pointer-events:none;
+  animation:burstOut 0.8s ease-out forwards;
+}
+@keyframes burstOut{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0;}
+}
+
+/* Scroll progress bar */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;z-index:999;
+  background:linear-gradient(90deg,var(--titan-plasma),var(--titan-electric));
+  box-shadow:0 0 10px var(--titan-plasma);
+  width:0%;transition:width 0.1s;
+}
+
+/* Floating action */
+.floating-menu-toggle{
+  position:fixed;bottom:2rem;right:2rem;z-index:200;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--titan-plasma),#ff6d00);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 30px rgba(255,61,0,0.4);
+  transition:all 0.3s;
+  font-family:'Orbitron',sans-serif;font-weight:900;
+  font-size:0.75rem;color:#fff;
+}
+.floating-menu-toggle:hover{
+  transform:scale(1.1);
+  box-shadow:0 0 50px rgba(255,61,0,0.6);
+}
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loadingScreen" style="position:fixed;inset:0;background:#0a0a0f;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity 0.8s,transform 0.8s;">
+  <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:2rem;background:linear-gradient(90deg,#ff3d00,#00f0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0.2em;">TITAN</div>
+  <div style="width:200px;height:2px;background:rgba(255,255,255,0.08);border-radius:1px;overflow:hidden;">
+    <div id="loadBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff3d00,#00f0ff);transition:width 0.1s;box-shadow:0 0 10px #ff3d00;"></div>
+  </div>
+  <div style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;letter-spacing:0.3em;color:rgba(255,255,255,0.3);text-transform:uppercase;" id="loadText">Forging Reality...</div>
+</div>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Canvas Background -->
+<canvas id="hero-canvas"></canvas>
+
+<!-- Particle Burst Container -->
+<div id="particle-burst-container"></div>
+
+<!-- Navigation -->
+<nav id="main-nav">
+  <div class="nav-logo">TITAN</div>
+  <ul class="nav-links">
+    <li><a href="#forge">Forge</a></li>
+    <li><a href="#crucible">Programs</a></li>
+    <li><a href="#proof">Results</a></li>
+    <li><a href="#sanctum">Facility</a></li>
+    <li><a href="#pricing">Membership</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('ascension').scrollIntoView({behavior:'smooth'})">Join Now</button>
+</nav>
+
+<!-- Main Content -->
+<div id="main-content">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-content" id="heroContent">
+      <div class="hero-eyebrow" id="heroEyebrow">Forge Your</div>
+      <div class="hero-title" id="heroTitle">LEGACY</div>
+      <div class="hero-sub" id="heroSub">FITNESS REDEFINED</div>
+      <div class="hero-tagline" id="heroTagline">Every rep writes your story in iron.</div>
+      <div class="hero-cta-wrap" id="heroCta">
+        <a class="hero-cta" id="magneticBtn" href="#forge">Begin Your Transformation</a>
+      </div>
+    </div>
+    <div class="scroll-indicator" id="scrollIndicator">
+      <div class="scroll-chevrons">
+        <i></i><i></i><i></i>
+      </div>
+      <span>Lift</span>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE FORGE -->
+  <section id="forge" class="section" style="padding:10vh 8vw;">
+    <div class="section-label">02 — Equipment</div>
+    <h2 class="section-title"><span class="plasma-underline" id="forgeTitleSpan">Tools of Titans</span></h2>
+    <div class="forge-grid">
+      <div>
+        <p style="font-family:'Inter',sans-serif;font-size:1.05rem;color:rgba(255,255,255,0.6);line-height:1.8;margin-bottom:2rem;">
+          We source only Olympic-grade iron. Every machine, every barbell, every cable system has been hand-selected for performance, durability, and the kind of intensity that builds legends.
+        </p>
+        <div class="forge-stats">
+          <div class="stat-item">
+            <span class="stat-num" data-target="50">0</span><span class="stat-suffix">+</span>
+            <span class="stat-label">Premium Machines</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" data-target="10000">0</span><span class="stat-suffix">lbs</span>
+            <span class="stat-label">Total Iron</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" data-target="24">0</span><span class="stat-suffix">/7</span>
+            <span class="stat-label">Access Hours</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <canvas id="equipment-canvas"></canvas>
+        <div class="equipment-cards" style="margin-top:1.5rem;">
+          <div class="equip-card" data-item="barbell">
+            <div class="equip-card-title">Olympic Barbell System</div>
+            <div class="equip-card-sub">20kg competition-grade, 220,000 PSI tensile strength</div>
+            <span class="equip-tag">OLYMPIC GRADE</span>
+          </div>
+          <div class="equip-card" data-item="kettlebell">
+            <div class="equip-card-title">Cast Iron Kettlebells</div>
+            <div class="equip-card-sub">Full set 8kg–64kg, powder-coated precision cast</div>
+            <span class="equip-tag">FULL RANGE</span>
+          </div>
+          <div class="equip-card" data-item="cables">
+            <div class="equip-card-title">Dual Cable Towers</div>
+            <div class="equip-card-sub">360° adjustable, 200lb weight stacks per side</div>
+            <span class="equip-tag">PREMIUM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: THE CRUCIBLE -->
+  <section id="crucible" class="section">
+    <div class="crucible-bg"></div>
+    <div style="padding:10vh 8vw;position:relative;">
+      <div class="section-label">03 — Programs</div>
+      <h2 class="section-title"><span class="plasma-underline" id="crucibleTitleSpan">The Crucible</span></h2>
+      <p style="font-family:'Inter',sans-serif;font-size:1.05rem;color:rgba(255,255,255,0.5);max-width:600px;margin-top:1.5rem;line-height:1.8;">
+        Four disciplines. One purpose. Choose your path into the fire.
+      </p>
+      <div class="program-grid">
+        <div class="program-card" data-prog="hypertrophy">
+          <div class="program-border">
+            <svg><rect width="100%" height="100%" rx="2"/></svg>
+          </div>
+          <span class="program-icon">💪</span>
+          <div class="program-title">HYPERTROPHY</div>
+          <div class="program-desc">Scientific muscle growth protocol. Progressive overload structured for maximum hypertrophic response over 12-week cycles.</div>
+          <div class="program-badge">Muscle Growth</div>
+        </div>
+        <div class="program-card" data-prog="strength">
+          <div class="program-border">
+            <svg><rect width="100%" height="100%" rx="2"/></svg>
+          </div>
+          <span class="program-icon">🏋️</span>
+          <div class="program-title">STRENGTH</div>
+          <div class="program-desc">Powerlifting methodology. Squat. Bench. Deadlift. Built for those who measure themselves in pounds moved, not calories burned.</div>
+          <div class="program-badge">Powerlifting</div>
+        </div>
+        <div class="program-card" data-prog="conditioning">
+          <div class="program-border">
+            <svg><rect width="100%" height="100%" rx="2"/></svg>
+          </div>
+          <span class="program-icon">⚡</span>
+          <div class="program-title">CONDITIONING</div>
+          <div class="program-desc">High-intensity intervals engineered for elite cardiovascular capacity. Burn fat, build endurance, shatter limits.</div>
+          <div class="program-badge">HIIT / Cardio</div>
+        </div>
+        <div class="program-card" data-prog="mobility">
+          <div class="program-border">
+            <svg><rect width="100%" height="100%" rx="2"/></svg>
+          </div>
+          <span class="program-icon">🌀</span>
+          <div class="program-title">MOBILITY</div>
+          <div class="program-desc">Recovery and longevity protocols. Flexibility, joint integrity, and movement quality for an enduring athletic career.</div>
+          <div class="program-badge">Recovery</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: THE PROOF -->
+  <section id="proof" class="section" style="padding:10vh 8vw;">
+    <div class="section-label">04 — Results</div>
+    <h2 class="section-title"><span class="plasma-underline" id="proofTitleSpan">The Proof</span></h2>
+
+    <div class="proof-content" style="margin-top:4rem;">
+      <div>
+        <div class="week-tabs">
+          <button class="week-tab active" data-weeks="12">12 Weeks</button>
+          <button class="week-tab" data-weeks="24">24 Weeks</button>
+          <button class="week-tab" data-weeks="52">1 Year</button>
+        </div>
+        <div class="transformation-display" id="transformDisplay">
+          <div class="transform-visual">
+            <div class="transform-week-label" id="weekLabel">12 WEEKS</div>
+            <div class="transform-desc" id="weekDesc">Foundation of Iron</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:2rem;color:rgba(255,255,255,0.8);">Average Member Results</h3>
+        <div class="progress-bars" id="progressBars">
+          <div class="progress-item">
+            <div class="progress-label-row">
+              <span class="progress-label">Strength Gain</span>
+              <span class="progress-val" id="pv1">+42%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-width="42" id="pf1"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label-row">
+              <span class="progress-label">Body Fat Reduction</span>
+              <span class="progress-val" id="pv2">-18%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-width="18" id="pf2"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label-row">
+              <span class="progress-label">Muscle Mass</span>
+              <span class="progress-val" id="pv3">+12 lbs</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-width="60" id="pf3"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label-row">
+              <span class="progress-label">Energy Level</span>
+              <span class="progress-val" id="pv4">+89%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-width="89" id="pf4"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label-row">
+              <span class="progress-label">Member Satisfaction</span>
+              <span class="progress-val" id="pv5">97%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-width="97" id="pf5"></div></div>
+          </div>
+        </div>
+        <p style="font-family:'Rajdhani',sans-serif;font-size:0.8rem;color:rgba(255,255,255,0.25);margin-top:2rem;letter-spacing:0.05em;">*Based on members following structured programs consistently</p>
+      </div>
+    </div>
+
+    <div class="testimonial-marquee" style="margin-top:5rem;">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: THE SANCTUM -->
+  <section id="sanctum" class="section">
+    <div class="sanctum-bg-anim"></div>
+    <div style="padding:10vh 8vw;position:relative;">
+      <div class="section-label">05 — Facility</div>
+      <h2 class="section-title"><span class="plasma-underline" id="sanctumTitleSpan">The Sanctum</span></h2>
+      <p style="font-family:'Inter',sans-serif;font-size:1.05rem;color:rgba(255,255,255,0.5);max-width:600px;margin-top:1.5rem;line-height:1.8;">
+        15,000 square feet of pure performance space. Every corner engineered for one purpose: your evolution.
+      </p>
+      <div class="gym-floor-plan" id="gymFloorPlan">
+        <div class="floor-grid"></div>
+        <div class="scanline-overlay"></div>
+        <div class="vignette"></div>
+        <!-- Zones -->
+        <div class="gym-zone" style="left:20%;top:30%;">
+          <div class="gym-zone-pulse">🏋️
+            <div class="zone-tooltip">
+              <div class="zone-tooltip-title">Free Weights Zone</div>
+              <div class="zone-tooltip-desc">Dumbbells, barbells, power racks</div>
+            </div>
+          </div>
+          <div class="gym-zone-label">Free Weights</div>
+        </div>
+        <div class="gym-zone" style="left:50%;top:25%;">
+          <div class="gym-zone-pulse">⚡
+            <div class="zone-tooltip">
+              <div class="zone-tooltip-title">Cardio Arena</div>
+              <div class="zone-tooltip-desc">Treadmills, bikes, rowing, ski-erg</div>
+            </div>
+          </div>
+          <div class="gym-zone-label">Cardio Arena</div>
+        </div>
+        <div class="gym-zone" style="left:78%;top:35%;">
+          <div class="gym-zone-pulse">💆
+            <div class="zone-tooltip">
+              <div class="zone-tooltip-title">Recovery Zone</div>
+              <div class="zone-tooltip-desc">Sauna, cold plunge, massage</div>
+            </div>
+          </div>
+          <div class="gym-zone-label">Recovery</div>
+        </div>
+        <div class="gym-zone" style="left:30%;top:65%;">
+          <div class="gym-zone-pulse">🥊
+            <div class="zone-tooltip">
+              <div class="zone-tooltip-title">Combat Zone</div>
+              <div class="zone-tooltip-desc">Boxing, MMA, functional training</div>
+            </div>
+          </div>
+          <div class="gym-zone-label">Combat</div>
+        </div>
+        <div class="gym-zone" style="left:65%;top:68%;">
+          <div class="gym-zone-pulse">🏊
+            <div class="zone-tooltip">
+              <div class="zone-tooltip-title">Aqua Center</div>
+              <div class="zone-tooltip-desc">Olympic pool, hydrotherapy</div>
+            </div>
+          </div>
+          <div class="gym-zone-label">Aqua Center</div>
+        </div>
+      </div>
+      <div class="facility-features">
+        <div class="feature-item">
+          <div class="feature-icon">🌡️</div>
+          <div class="feature-title">Climate Control</div>
+          <div class="feature-desc">Optimal training temperature maintained at 68°F. Air purification running at all times.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">📡</div>
+          <div class="feature-title">Smart Tracking</div>
+          <div class="feature-desc">Integrated performance tracking. Every workout logged, analyzed, and optimized by AI.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title">24/7 Access</div>
+          <div class="feature-desc">Biometric entry. No limits, no hours, no excuses. Train when your body demands it.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: THE COMMITMENT -->
+  <section id="pricing" class="section" style="padding:10vh 8vw;">
+    <div class="section-label">06 — Membership</div>
+    <h2 class="section-title"><span class="plasma-underline" id="pricingTitleSpan">The Commitment</span></h2>
+    <p style="font-family:'Inter',sans-serif;font-size:1.05rem;color:rgba(255,255,255,0.5);max-width:500px;margin-top:1.5rem;line-height:1.8;">
+      Choose your tier. Choose your destiny.
+    </p>
+    <div class="pricing-grid">
+      <!-- STEEL -->
+      <div class="price-card" id="priceSteel">
+        <div class="price-tier">Tier I</div>
+        <div class="price-name">STEEL</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">49</span>
+          <span class="price-period">/mo</span>
+        </div>
+        <div class="price-old">was $79/mo</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Full Gym Access</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Locker Rooms</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Basic App Tracking</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Group Classes (4/mo)</li>
+        </ul>
+        <button class="price-cta secondary" onclick="handlePriceCta(this,'STEEL')">Choose Steel</button>
+      </div>
+      <!-- TITAN -->
+      <div class="price-card featured" id="priceTitan">
+        <div class="featured-glow"></div>
+        <div class="price-badge">Most Forged</div>
+        <div class="price-tier">Tier II</div>
+        <div class="price-name">TITAN</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">99</span>
+          <span class="price-period">/mo</span>
+        </div>
+        <div class="price-old">was $149/mo</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Everything in Steel</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Unlimited Classes</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Personal Coach (2/mo)</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>AI Program Builder</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Recovery Zone Access</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Nutrition Guidance</li>
+        </ul>
+        <button class="price-cta primary" onclick="handlePriceCta(this,'TITAN')">Seal Your Fate</button>
+      </div>
+      <!-- GODLIKE -->
+      <div class="price-card" id="priceGodlike">
+        <div class="price-tier">Tier III</div>
+        <div class="price-name">GODLIKE</div>
+        <div class="price-amount">
+          <span class="price-currency">$</span>
+          <span class="price-num">249</span>
+          <span class="price-period">/mo</span>
+        </div>
+        <div class="price-old">was $399/mo</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Everything in Titan</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Dedicated Coach</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Private Training Suite</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Biometric Profiling</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Priority Booking</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Guest Passes (Unlimited)</li>
+          <li class="price-feature"><div class="price-check"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>VIP Lounge Access</li>
+        </ul>
+        <button class="price-cta secondary" onclick="handlePriceCta(this,'GODLIKE')">Ascend Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: THE ASCENSION -->
+  <section id="ascension" class="section">
+    <div class="orbiting-members" id="orbitingMembers">
+      <div class="orbit-ring" id="orbitRing1"></div>
+      <div class="orbit-ring" id="orbitRing2"></div>
+    </div>
+    <div class="ascension-inner">
+      <div class="ascension-eyebrow">Final Chapter — Join the Forge</div>
+      <h2 class="ascension-title">Your throne<br><span>awaits.</span></h2>
+      <p class="ascension-sub">Stop watching. Start becoming.</p>
+      <div class="email-form">
+        <input type="email" class="email-input" placeholder="your@email.com" id="emailInput">
+        <div class="scan-line"></div>
+        <button class="email-submit" id="emailSubmit" onclick="handleEmailSubmit()">Claim Your Spot</button>
+      </div>
+      <p style="font-family:'Rajdhani',sans-serif;font-size:0.8rem;color:rgba(255,255,255,0.2);margin-top:1rem;letter-spacing:0.1em;">No spam. Pure iron. Cancel anytime.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">TITAN FITNESS</div>
+        <div class="footer-tagline">Where ordinary ends and extraordinary begins. We build athletes. We forge legends. We create Titans.</div>
+      </div>
+      <div>
+        <div class="footer-heading">Navigate</div>
+        <ul class="footer-links">
+          <li><a href="#forge">The Forge</a></li>
+          <li><a href="#crucible">Programs</a></li>
+          <li><a href="#proof">Results</a></li>
+          <li><a href="#sanctum">Facility</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Membership</div>
+        <ul class="footer-links">
+          <li><a href="#pricing">Steel Plan</a></li>
+          <li><a href="#pricing">Titan Plan</a></li>
+          <li><a href="#pricing">Godlike Plan</a></li>
+          <li><a href="#pricing">Corporate</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Legal</div>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">Accessibility</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 TITAN FITNESS INC. ALL RIGHTS RESERVED.</div>
+      <div class="social-links">
+        <a href="#" class="social-link">IG</a>
+        <a href="#" class="social-link">TW</a>
+        <a href="#" class="social-link">YT</a>
+        <a href="#" class="social-link">TK</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<button class="floating-menu-toggle" onclick="document.getElementById('hero').scrollIntoView({behavior:'smooth'})">↑</button>
+
+<script>
+// ═══════════════════════════════════════
+//  THREE.JS MAIN SCENE
+// ═══════════════════════════════════════
+const canvas = document.getElementById('hero-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a0010, 0.025);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(0, 2, 10);
+
+// Mouse tracking
+let mouseX = 0, mouseY = 0;
+let targetRotX = 0, targetRotY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX/window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY/window.innerHeight - 0.5) * 2;
+});
+
+// ── NEBULA BACKGROUND SHADER ──
+const nebulaGeo = new THREE.SphereGeometry(80, 32, 32);
+const nebulaMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  uniforms: { uTime: {value:0}, uResolution:{value:new THREE.Vector2()} },
+  vertexShader:`
+    varying vec3 vPos;
+    void main(){
+      vPos = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
+    }
+  `,
+  fragmentShader:`
+    varying vec3 vPos;
+    uniform float uTime;
+    float hash(vec3 p){
+      p = fract(p*0.3183099+0.1);
+      p*=17.0;
+      return fract(p.x*p.y*p.z*(p.x+p.y+p.z));
+    }
+    float noise(vec3 x){
+      vec3 i=floor(x),f=fract(x);
+      f=f*f*(3.0-2.0*f);
+      return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),
+                     mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+                 mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),
+                     mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+    }
+    void main(){
+      vec3 d=normalize(vPos);
+      float t=uTime*0.04;
+      float n1=noise(d*2.5+t);
+      float n2=noise(d*5.0-t*0.7);
+      float n3=noise(d*10.0+t*1.3);
+      float nFinal=n1*0.5+n2*0.3+n3*0.2;
+      vec3 purple=vec3(0.1,0.03,0.18);
+      vec3 deep=vec3(0.03,0.03,0.07);
+      vec3 orange=vec3(0.15,0.05,0.0);
+      vec3 cyan=vec3(0.0,0.05,0.12);
+      vec3 col=mix(deep,purple,nFinal);
+      col=mix(col,orange,smoothstep(0.4,0.7,n2)*0.3);
+      col=mix(col,cyan,smoothstep(0.5,0.8,n3)*0.2);
+      col+=pow(nFinal,4.0)*vec3(0.3,0.05,0.5)*0.5;
+      gl_FragColor=vec4(col,1.0);
+    }
+  `
+});
+const nebulaMesh = new THREE.Mesh(nebulaGeo, nebulaMat);
+scene.add(nebulaMesh);
+
+// ── LIGHTING ──
+const ambientLight = new THREE.AmbientLight(0x111122, 0.5);
+scene.add(ambientLight);
+const plasmaLight = new THREE.PointLight(0xff3d00, 4, 20);
+plasmaLight.position.set(0, 2, 3);
+scene.add(plasmaLight);
+const electricLight = new THREE.PointLight(0x00f0ff, 2, 15);
+electricLight.position.set(-5, 3, -2);
+scene.add(electricLight);
+const goldLight = new THREE.PointLight(0xffd700, 1.5, 12);
+goldLight.position.set(5, -1, 2);
+scene.add(goldLight);
+
+// ── TITAN CORE (Dumbbell/Kettlebell Hybrid) ──
+const titanGroup = new THREE.Group();
+
+const metalShader = {
+  uniforms:{
+    uTime:{value:0},
+    uLightPos:{value:new THREE.Vector3(0,2,3)},
+  },
+  vertexShader:`
+    varying vec3 vNormal;
+    varying vec3 vPos;
+    varying vec2 vUv;
+    void main(){
+      vNormal=normalMatrix*normal;
+      vPos=(modelViewMatrix*vec4(position,1.0)).xyz;
+      vUv=uv;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+    }
+  `,
+  fragmentShader:`
+    varying vec3 vNormal;
+    varying vec3 vPos;
+    varying vec2 vUv;
+    uniform float uTime;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+    float noise(vec2 p){
+      vec2 i=floor(p),f=fract(p);
+      float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));
+      vec2 u=f*f*(3.0-2.0*f);
+      return mix(a,b,u.x)+(c-a)*u.y*(1.0-u.x)+(d-b)*u.x*u.y;
+    }
+    void main(){
+      vec3 n=normalize(vNormal);
+      vec3 viewDir=normalize(-vPos);
+      float fresnel=pow(1.0-max(dot(n,viewDir),0.0),3.0);
+      vec3 iron=vec3(0.25,0.28,0.35);
+      vec3 plasma=vec3(1.0,0.24,0.0);
+      vec3 electric=vec3(0.0,0.94,1.0);
+      float veinNoise=noise(vUv*8.0+uTime*0.3);
+      float vein=smoothstep(0.6,0.8,veinNoise)*0.5+smoothstep(0.75,0.9,veinNoise)*0.5;
+      vec3 baseColor=mix(iron,vec3(0.15,0.15,0.2),noise(vUv*3.0));
+      vec3 emissive=mix(plasma,electric,sin(uTime*0.5+vUv.x*6.28)*0.5+0.5)*vein;
+      vec3 fresnelColor=mix(plasma,electric,sin(uTime*0.3)*0.5+0.5);
+      vec3 col=baseColor+emissive*0.8+fresnelColor*fresnel*0.6;
+      float specular=pow(max(dot(reflect(-normalize(vec3(1,2,1)),n),viewDir),0.0),64.0);
+      col+=specular*0.8;
+      gl_FragColor=vec4(col,1.0);
+    }
+  `
+};
+
+// Main sphere body
+const coreGeo = new THREE.IcosahedronGeometry(1.2, 4);
+const coreMat = new THREE.ShaderMaterial({...metalShader, uniforms:{uTime:{value:0}}});
+const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+titanGroup.add(coreMesh);
+
+// Handle bar
+const handleGeo = new THREE.CylinderGeometry(0.18, 0.18, 3.5, 16);
+const handleMat = new THREE.ShaderMaterial({...metalShader, uniforms:{uTime:{value:0}}});
+const handleMesh = new THREE.Mesh(handleGeo, handleMat);
+handleMesh.rotation.z = Math.PI/2;
+titanGroup.add(handleMesh);
+
+// Weight plates
+function makePlate(x){
+  const g = new THREE.Group();
+  const diskGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.28, 32);
+  const diskMat = new THREE.ShaderMaterial({...metalShader, uniforms:{uTime:{value:0}}});
+  const disk = new THREE.Mesh(diskGeo, diskMat);
+  disk.rotation.z = Math.PI/2;
+  g.add(disk);
+  const disk2Geo = new THREE.CylinderGeometry(0.7, 0.7, 0.22, 32);
+  const disk2Mat = new THREE.MeshStandardMaterial({color:0x1a1a2a,metalness:0.9,roughness:0.2});
+  const disk2 = new THREE.Mesh(disk2Geo, disk2Mat);
+  disk2.rotation.z = Math.PI/2;
+  g.add(disk2);
+  g.position.x = x;
+  return g;
+}
+titanGroup.add(makePlate(2.0));
+titanGroup.add(makePlate(-2.0));
+titanGroup.add(makePlate(2.35));
+titanGroup.add(makePlate(-2.35));
+
+// Collar rings
+[-1.6, 1.6].forEach(x=>{
+  const colGeo = new THREE.TorusGeometry(0.22, 0.08, 16, 32);
+  const colMat = new THREE.MeshStandardMaterial({color:0xff3d00,metalness:1,roughness:0.1,emissive:0xff3d00,emissiveIntensity:0.3});
+  const col = new THREE.Mesh(colGeo, colMat);
+  col.position.x = x; col.rotation.y = Math.PI/2;
+  titanGroup.add(col);
+});
+
+titanGroup.position.y = 0;
+scene.add(titanGroup);
+
+// ── PARTICLE SYSTEM (Iron Filings) ──
+const PARTICLE_COUNT = 2500;
+const particleGeo = new THREE.BufferGeometry();
+const positions = new Float32Array(PARTICLE_COUNT*3);
+const particleSpeeds = new Float32Array(PARTICLE_COUNT);
+const particlePhases = new Float32Array(PARTICLE_COUNT);
+const particleRadii = new Float32Array(PARTICLE_COUNT);
+
+for(let i=0;i<PARTICLE_COUNT;i++){
+  const theta = Math.random()*Math.PI*2;
+  const phi = Math.acos(2*Math.random()-1);
+  const r = 2.5 + Math.random()*4;
+  particleRadii[i] = r;
+  particlePhases[i] = Math.random()*Math.PI*2;
+  particleSpeeds[i] = 0.2+Math.random()*0.8;
+  positions[i*3] = r*Math.sin(phi)*Math.cos(theta);
+  positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta)*0.5;
+  positions[i*3+2] = r*Math.cos(phi);
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+const particleMat = new THREE.PointsMaterial({
+  size:0.035,
+  color:0x00f0ff,
+  transparent:true,
+  opacity:0.7,
+  blending:THREE.AdditiveBlending,
+  depthWrite:false,
+});
+const particles = new THREE.Points(particleGeo, particleMat);
+scene.add(particles);
+
+// Particle positions data
+const particleData = [];
+for(let i=0;i<PARTICLE_COUNT;i++){
+  particleData.push({
+    r: particleRadii[i],
+    phase: particlePhases[i],
+    speed: particleSpeeds[i],
+    phi: Math.acos(2*Math.random()-1),
+    orbitAxis: new THREE.Vector3(Math.random()-0.5,Math.random()-0.5,Math.random()-0.5).normalize(),
+  });
+}
+
+// ── BACKGROUND GEOMETRY (floating shapes) ──
+const bgShapes = [];
+const bgMats = [
+  new THREE.MeshStandardMaterial({color:0x2a0a4a,metalness:0.8,roughness:0.3,transparent:true,opacity:0.4,wireframe:true}),
+  new THREE.MeshStandardMaterial({color:0x1a0a2e,metalness:0.9,roughness:0.2,transparent:true,opacity:0.3}),
+];
+[[new THREE.IcosahedronGeometry(1.5,0),-15,5,-20],
+ [new THREE.OctahedronGeometry(2,0),12,8,-25],
+ [new THREE.TetrahedronGeometry(2,0),-10,-6,-18],
+ [new THREE.IcosahedronGeometry(1,0),18,-4,-22],
+ [new THREE.OctahedronGeometry(1.5,0),-20,2,-30],
+ [new THREE.IcosahedronGeometry(2.5,0),0,15,-28],
+].forEach(([geo,x,y,z],idx)=>{
+  const m = new THREE.Mesh(geo, bgMats[idx%2]);
+  m.position.set(x,y,z);
+  m.userData = {rotX:Math.random()*0.003,rotY:Math.random()*0.003,rotZ:Math.random()*0.002};
+  scene.add(m); bgShapes.push(m);
+});
+
+// ── GRID FLOOR ──
+const gridHelper = new THREE.GridHelper(40, 40, 0xff3d00, 0x220a00);
+gridHelper.material.opacity = 0.15;
+gridHelper.material.transparent = true;
+gridHelper.position.y = -4;
+scene.add(gridHelper);
+
+// ── EQUIPMENT MINI-SCENE ──
+const equipCanvas = document.getElementById('equipment-canvas');
+equipCanvas.style.width='100%';
+equipCanvas.style.height='400px';
+const equipW = equipCanvas.parentElement ? (equipCanvas.parentElement.offsetWidth || 500) : 500;
+const equipRenderer = new THREE.WebGLRenderer({canvas:equipCanvas, antialias:true, alpha:true});
+equipRenderer.setSize(equipW, 400);
+equipRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const equipScene = new THREE.Scene();
+const equipCamera = new THREE.PerspectiveCamera(50, equipW/400, 0.1, 100);
+equipCamera.position.set(0,1,6);
+const eLight1 = new THREE.PointLight(0xff3d00,3,15); eLight1.position.set(2,3,3); equipScene.add(eLight1);
+const eLight2 = new THREE.PointLight(0x00f0ff,2,12); eLight2.position.set(-3,1,-2); equipScene.add(eLight2);
+equipScene.add(new THREE.AmbientLight(0x111122,0.6));
+
+// Kettlebell in equipment scene
+const kbGroup = new THREE.Group();
+const kbBodyGeo = new THREE.SphereGeometry(0.9,32,32);
+const kbBodyMat = new THREE.MeshStandardMaterial({color:0x1a1a2a,metalness:0.95,roughness:0.15,envMapIntensity:1});
+kbGroup.add(new THREE.Mesh(kbBodyGeo,kbBodyMat));
+const kbHandleGeo = new THREE.TorusGeometry(0.55,0.1,16,32,Math.PI);
+const kbHandleMat = new THREE.MeshStandardMaterial({color:0x2a2a3a,metalness:0.9,roughness:0.2});
+const kbHandle = new THREE.Mesh(kbHandleGeo,kbHandleMat);
+kbHandle.rotation.y=Math.PI; kbHandle.position.y=0.9;
+kbGroup.add(kbHandle);
+const kbBasGeo = new THREE.CylinderGeometry(0.5,0.6,0.15,32);
+const kbBasMat = new THREE.MeshStandardMaterial({color:0x222232,metalness:0.8,roughness:0.3});
+kbGroup.add(new THREE.Mesh(kbBasGeo,kbBasMat));
+// Glow ring around kb
+const kbRingGeo = new THREE.TorusGeometry(1.0,0.02,8,64);
+const kbRingMat = new THREE.MeshStandardMaterial({color:0xff3d00,emissive:0xff3d00,emissiveIntensity:1,transparent:true,opacity:0.6});
+kbGroup.add(new THREE.Mesh(kbRingGeo,kbRingMat));
+kbGroup.position.y = -0.3;
+equipScene.add(kbGroup);
+
+// Floating particles in equip scene
+const eParticleGeo = new THREE.BufferGeometry();
+const ePos = new Float32Array(200*3);
+for(let i=0;i<200;i++){
+  ePos[i*3]=(Math.random()-0.5)*6;
+  ePos[i*3+1]=(Math.random()-0.5)*4;
+  ePos[i*3+2]=(Math.random()-0.5)*4;
+}
+eParticleGeo.setAttribute('position',new THREE.BufferAttribute(ePos,3));
+const eParticleMat = new THREE.PointsMaterial({size:0.04,color:0xff3d00,blending:THREE.AdditiveBlending,transparent:true,opacity:0.8,depthWrite:false});
+equipScene.add(new THREE.Points(eParticleGeo,eParticleMat));
+
+// ── SCROLL PROGRESS ──
+const scrollProgress = document.getElementById('scrollProgress');
+window.addEventListener('scroll',()=>{
+  const pct = window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  scrollProgress.style.width = pct+'%';
+});
+
+// ── ANIMATION LOOP ──
+let clock = new THREE.Clock();
+let scrollY = 0;
+window.addEventListener('scroll',()=>{scrollY=window.scrollY;});
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // Nebula
+  nebulaMat.uniforms.uTime.value = t;
+
+  // Update metal shaders
+  coreMat.uniforms.uTime.value = t;
+  handleMat.uniforms.uTime.value = t;
+
+  // Titan Core float + rotate
+  titanGroup.rotation.y = t * 0.3;
+  titanGroup.rotation.x = Math.sin(t*0.4)*0.15;
+  titanGroup.position.y = Math.sin(t*0.7)*0.25;
+
+  // Mouse parallax
+  targetRotY += (mouseX*0.3 - targetRotY)*0.05;
+  targetRotX += (-mouseY*0.2 - targetRotX)*0.05;
+  scene.rotation.y = targetRotY;
+  scene.rotation.x = targetRotX;
+
+  // Scroll camera movement
+  const scrollFactor = scrollY / window.innerHeight;
+  camera.position.z = 10 - scrollFactor*4;
+  camera.position.y = 2 - scrollFactor*1.5;
+
+  // Particles — magnetic field orbit
+  const posArr = particleGeo.attributes.position.array;
+  for(let i=0;i<PARTICLE_COUNT;i++){
+    const d = particleData[i];
+    const angle = t*d.speed*0.4 + d.phase;
+    // Vary radius slightly
+    const rVar = d.r + Math.sin(t*d.speed+d.phase)*0.3;
+    posArr[i*3] = rVar*Math.cos(angle);
+    posArr[i*3+1] = rVar*Math.sin(angle)*0.4*Math.sin(d.phi) + Math.sin(t*0.5+d.phase)*0.5;
+    posArr[i*3+2] = rVar*Math.sin(angle)*Math.cos(d.phi)*0.6;
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+
+  // Particle color shift
+  particleMat.color.setHSL((t*0.05)%1, 0.9, 0.6);
+
+  // Plasma light pulse
+  plasmaLight.intensity = 3+Math.sin(t*2)*1;
+  electricLight.intensity = 2+Math.cos(t*1.5)*0.8;
+
+  // BG shapes
+  bgShapes.forEach(s=>{
+    s.rotation.x += s.userData.rotX;
+    s.rotation.y += s.userData.rotY;
+    s.rotation.z += s.userData.rotZ;
+  });
+
+  // Grid fade with scroll
+  gridHelper.material.opacity = Math.max(0, 0.15 - scrollFactor*0.1);
+
+  renderer.render(scene, camera);
+
+  // Equipment scene
+  kbGroup.rotation.y = t*0.5;
+  kbGroup.rotation.x = Math.sin(t*0.3)*0.1;
+  kbGroup.position.y = -0.3 + Math.sin(t*0.8)*0.1;
+  equipRenderer.render(equipScene, equipCamera);
+}
+animate();
+
+// ── RESIZE ──
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  const w = equipCanvas.offsetWidth||500;
+  equipCamera.aspect = w/400;
+  equipCamera.updateProjectionMatrix();
+  equipRenderer.setSize(w,400);
+});
+
+// ═══════════════════════════════════════
+//  GSAP ANIMATIONS
+// ═══════════════════════════════════════
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+const tl = gsap.timeline({delay:0.3});
+tl.to('#heroEyebrow',{opacity:1,y:0,duration:0.8,ease:'power3.out'})
+  .to('#heroTitle',{opacity:1,scale:1,duration:1.2,ease:'expo.out'},'-=0.4')
+  .to('#heroSub',{opacity:1,duration:0.8,ease:'power2.out'},'-=0.6')
+  .to('#heroTagline',{opacity:1,duration:0.8,ease:'power2.out'},'-=0.4')
+  .to('#heroCta',{opacity:1,duration:0.6,ease:'power2.out'},'-=0.2')
+  .to('#scrollIndicator',{opacity:1,duration:0.5},'-=0.2');
+
+// Plasma underlines on scroll
+document.querySelectorAll('.plasma-underline').forEach(el=>{
+  ScrollTrigger.create({
+    trigger:el,
+    start:'top 80%',
+    onEnter:()=>el.classList.add('active'),
+  });
+});
+
+// Stat counters
+document.querySelectorAll('.stat-num').forEach(el=>{
+  const target = parseInt(el.dataset.target);
+  ScrollTrigger.create({
+    trigger:el,
+    start:'top 85%',
+    onEnter:()=>{
+      gsap.to({val:0},{val:target,duration:2,ease:'power2.out',
+        onUpdate:function(){el.textContent=Math.round(this.targets()[0].val).toLocaleString();}
+      });
+    },
+    once:true
+  });
+});
+
+// Forge section slide in
+gsap.from('#forge .glass-panel, .equip-card',{
+  scrollTrigger:{trigger:'#forge',start:'top 70%'},
+  opacity:0, x:-40, stagger:0.1, duration:0.8, ease:'power2.out'
+});
+
+// Program cards
+gsap.from('.program-card',{
+  scrollTrigger:{trigger:'.program-grid',start:'top 80%'},
+  opacity:0, y:60, stagger:0.15, duration:0.8, ease:'power3.out'
+});
+
+// Progress bars
+ScrollTrigger.create({
+  trigger:'#progressBars',
+  start:'top 75%',
+  onEnter:()=>{
+    document.querySelectorAll('.progress-fill').forEach(el=>{
+      const w = el.dataset.width;
+      gsap.to(el,{width:w+'%',duration:1.5,ease:'power2.out'});
+    });
+  },
+  once:true
+});
+
+// Price card check animations
+ScrollTrigger.create({
+  trigger:'.pricing-grid',
+  start:'top 75%',
+  onEnter:()=>{
+    setTimeout(()=>{
+      document.querySelectorAll('.price-check svg').forEach((svg,i)=>{
+        setTimeout(()=>{
+          svg.parentElement.classList.add('drawn');
+        },i*80);
+      });
+    },400);
+  },
+  once:true
+});
+
+// Pricing card float animations
+gsap.to('#priceSteel',{y:-8,duration:2.5,ease:'sine.inOut',yoyo:true,repeat:-1,delay:0});
+gsap.to('#priceTitan',{y:-12,duration:2,ease:'sine.inOut',yoyo:true,repeat:-1,delay:0.5});
+gsap.to('#priceGodlike',{y:-8,duration:3,ease:'sine.inOut',yoyo:true,repeat:-1,delay:1});
+
+// Pricing cards entrance
+gsap.from('.price-card',{
+  scrollTrigger:{trigger:'.pricing-grid',start:'top 80%'},
+  opacity:0, y:80, stagger:0.2, duration:1, ease:'power3.out'
+});
+
+// Ascension section
+gsap.from('.ascension-title, .ascension-sub, .email-form',{
+  scrollTrigger:{trigger:'#ascension',start:'top 70%'},
+  opacity:0, y:40, stagger:0.2, duration:1, ease:'power3.out'
+});
+
+// ═══════════════════════════════════════
+//  MAGNETIC BUTTON EFFECT
+// ═══════════════════════════════════════
+const magnetBtn = document.getElementById('magneticBtn');
+magnetBtn.addEventListener('mousemove',e=>{
+  const rect = magnetBtn.getBoundingClientRect();
+  const cx = rect.left+rect.width/2;
+  const cy = rect.top+rect.height/2;
+  const dx = e.clientX-cx, dy = e.clientY-cy;
+  const dist = Math.sqrt(dx*dx+dy*dy);
+  if(dist<80){
+    const pull = (80-dist)/80;
+    gsap.to(magnetBtn,{x:dx*pull*0.4,y:dy*pull*0.4,duration:0.3,ease:'power2.out'});
+  }
+});
+magnetBtn.addEventListener('mouseleave',()=>{
+  gsap.to(magnetBtn,{x:0,y:0,duration:0.5,ease:'elastic.out(1,0.5)'});
+});
+
+// ═══════════════════════════════════════
+//  PROGRAM CARD 3D TILT
+// ═══════════════════════════════════════
+document.querySelectorAll('.program-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left+rect.width/2;
+    const cy = rect.top+rect.height/2;
+    const rx = -(e.clientY-cy)/rect.height*20;
+    const ry = (e.clientX-cx)/rect.width*20;
+    card.style.transform=`perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-12px) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+// ═══════════════════════════════════════
+//  EQUIPMENT CARD HOVER 3D
+// ═══════════════════════════════════════
+document.querySelectorAll('.equip-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const rect = card.getBoundingClientRect();
+    const ry = ((e.clientX-rect.left)/rect.width-0.5)*12;
+    const rx = -((e.clientY-rect.top)/rect.height-0.5)*6;
+    card.style.transform=`perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateX(8px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+// ═══════════════════════════════════════
+//  TESTIMONIALS
+// ═══════════════════════════════════════
+const testimonials = [
+  {name:'MARCUS T.',result:'+48 lbs Muscle | 12 Months',text:'Titan transformed not just my body but my entire mindset. The equipment is world-class. No other gym compares.',stars:5,init:'MT'},
+  {name:'SARAH K.',result:'-65 lbs | 8 Months',text:'I walked in skeptical. I walked out 65 pounds lighter and with the confidence I never thought possible.',stars:5,init:'SK'},
+  {name:'DEREK M.',result:'600 lb Deadlift | 18 Months',text:'Hit my first 600lb deadlift here. The programming, the coaches, the environment — it\'s unmatched.',stars:5,init:'DM'},
+  {name:'PRIYA R.',result:'Marathon PR | 6 Months',text:'Cut 40 minutes off my marathon time. The conditioning program is science, not guesswork.',stars:5,init:'PR'},
+  {name:'ALEX V.',result:'+22 lbs Lean Muscle | 9 Months',text:'I\'ve trained at 12 gyms across the country. Titan is on another level. The atmosphere is electric.',stars:5,init:'AV'},
+  {name:'JAMES H.',result:'National Powerlifting Title',text:'Won my first national title after switching to Titan\'s strength program. The coaches are legendary.',stars:5,init:'JH'},
+];
+
+function buildTestimonial(t){
+  return `
+    <div class="testimonial-card">
+      <div class="stars">${'★'.repeat(t.stars)}</div>
+      <div class="testimonial-avatar">${t.init}</div>
+      <div class="testimonial-text">"${t.text}"</div>
+      <div class="testimonial-name">${t.name}</div>
+      <div class="testimonial-result">${t.result}</div>
+    </div>
+  `;
+}
+
+const track = document.getElementById('marqueeTrack');
+// Double for infinite loop
+[...testimonials,...testimonials].forEach(t=>{
+  track.insertAdjacentHTML('beforeend', buildTestimonial(t));
+});
+
+// ═══════════════════════════════════════
+//  WEEK TABS
+// ═══════════════════════════════════════
+const weekData = {
+  12:{label:'12 WEEKS',desc:'Foundation of Iron',
+    vals:['+42%','-18%','+12 lbs','+89%','97%'],widths:[42,18,60,89,97]},
+  24:{label:'24 WEEKS',desc:'Accelerated Forge',
+    vals:['+78%','-30%','+22 lbs','+95%','98%'],widths:[78,30,73,95,98]},
+  52:{label:'1 YEAR',desc:'Full Transformation',
+    vals:['+140%','-48%','+38 lbs','+99%','99%'],widths:[100,48,100,99,99]},
+};
+
+document.querySelectorAll('.week-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.week-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const w = tab.dataset.weeks;
+    const d = weekData[w];
+    document.getElementById('weekLabel').textContent = d.label;
+    document.getElementById('weekDesc').textContent = d.desc;
+    const pvIds = ['pv1','pv2','pv3','pv4','pv5'];
+    const pfIds = ['pf1','pf2','pf3','pf4','pf5'];
+    pvIds.forEach((id,i)=>{ document.getElementById(id).textContent=d.vals[i]; });
+    pfIds.forEach((id,i)=>{
+      const el = document.getElementById(id);
+      el.style.width = '0%';
+      setTimeout(()=>{ gsap.to(el,{width:d.widths[i]+'%',duration:1.2,ease:'power2.out'}); },50);
+    });
+    gsap.from('#weekLabel',{scale:0.8,opacity:0,duration:0.5,ease:'back.out(2)'});
+  });
+});
+
+// ═══════════════════════════════════════
+//  ORBITING MEMBERS (Ascension)
+// ═══════════════════════════════════════
+const memberInitials = ['JK','SR','MT','AB','CR','PL','DM','EV','KH','ZN'];
+const ring1 = document.getElementById('orbitRing1');
+memberInitials.slice(0,6).forEach((init,i)=>{
+  const angle = (i/6)*Math.PI*2;
+  const r = 280;
+  const div = document.createElement('div');
+  div.className = 'orbit-member';
+  div.textContent = init;
+  div.style.left = (50+r/600*100*Math.cos(angle))+'%';
+  div.style.top = (50+r/600*100*Math.sin(angle))+'%';
+  ring1.appendChild(div);
+});
+
+// ═══════════════════════════════════════
+//  PARTICLE BURST ON CLICK
+// ═══════════════════════════════════════
+function createBurst(x,y){
+  const container = document.getElementById('particle-burst-container');
+  for(let i=0;i<24;i++){
+    const p = document.createElement('div');
+    p.className = 'burst-particle';
+    const angle = (i/24)*Math.PI*2;
+    const dist = 60+Math.random()*80;
+    p.style.left = x+'px';
+    p.style.top = y+'px';
+    p.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+    p.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+    p.style.background = i%2===0?'#ff3d00':'#00f0ff';
+    container.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+}
+
+function handlePriceCta(btn, tier){
+  const rect = btn.getBoundingClientRect();
+  createBurst(rect.left+rect.width/2, rect.top+rect.height/2);
+  gsap.to(btn,{scale:0.95,duration:0.1,yoyo:true,repeat:1});
+  setTimeout(()=>{
+    document.getElementById('ascension').scrollIntoView({behavior:'smooth'});
+  },600);
+}
+
+function handleEmailSubmit(){
+  const input = document.getElementById('emailInput');
+  const btn = document.getElementById('emailSubmit');
+  const rect = btn.getBoundingClientRect();
+  createBurst(rect.left+rect.width/2, rect.top+rect.height/2);
+  if(input.value && input.value.includes('@')){
+    btn.textContent = 'WELCOME, TITAN ⚡';
+    btn.style.background = 'linear-gradient(135deg,#00f0ff,#0066cc)';
+    gsap.from(btn,{scale:0.9,duration:0.5,ease:'back.out(2)'});
+  } else {
+    gsap.to(input,{x:-8,duration:0.05,yoyo:true,repeat:5});
+    input.style.borderColor='#ff3d00';
+    setTimeout(()=>input.style.borderColor='',1500);
+  }
+}
+
+// ═══════════════════════════════════════
+//  LOADING SCREEN
+// ═══════════════════════════════════════
+const loadBar = document.getElementById('loadBar');
+const loadText = document.getElementById('loadText');
+const loadMessages = ['Forging Reality...','Loading Iron...','Initializing Titan Core...','Calibrating Power...'];
+let loadProgress = 0;
+let msgIdx = 0;
+const loadInterval = setInterval(()=>{
+  loadProgress += Math.random()*15+5;
+  if(loadProgress>100) loadProgress=100;
+  loadBar.style.width = loadProgress+'%';
+  if(msgIdx<loadMessages.length-1 && loadProgress>25*(msgIdx+1)){
+    msgIdx++;
+    loadText.textContent = loadMessages[msgIdx];
+  }
+  if(loadProgress>=100){
+    clearInterval(loadInterval);
+    setTimeout(()=>{
+      const ls = document.getElementById('loadingScreen');
+      ls.style.opacity='0';
+      ls.style.transform='scale(1.05)';
+      setTimeout(()=>ls.style.display='none',800);
+    },400);
+  }
+},80);
+
+// Nav scroll effect
+window.addEventListener('scroll',()=>{
+  const nav = document.getElementById('main-nav');
+  if(window.scrollY>50){
+    nav.style.background='rgba(10,10,15,0.92)';
+  } else {
+    nav.style.background='rgba(10,10,15,0.5)';
+  }
+});
+
+// Float button hide on hero
+window.addEventListener('scroll',()=>{
+  const fab = document.querySelector('.floating-menu-toggle');
+  fab.style.opacity = window.scrollY>300?'1':'0';
+  fab.style.pointerEvents = window.scrollY>300?'all':'none';
+});
+document.querySelector('.floating-menu-toggle').style.opacity='0';
+
+// ═══════════════════════════════════════
+//  CURSOR GLOW TRAIL (subtle)
+// ═══════════════════════════════════════
+const cursorDot = document.createElement('div');
+cursorDot.style.cssText=`
+  position:fixed;width:8px;height:8px;border-radius:50%;
+  background:rgba(255,61,0,0.6);pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:transform 0.1s;
+  box-shadow:0 0 12px rgba(255,61,0,0.5);
+  mix-blend-mode:screen;
+`;
+document.body.appendChild(cursorDot);
+const cursorRing = document.createElement('div');
+cursorRing.style.cssText=`
+  position:fixed;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(255,61,0,0.3);pointer-events:none;z-index:9997;
+  transform:translate(-50%,-50%);transition:all 0.15s ease;
+  mix-blend-mode:screen;
+`;
+document.body.appendChild(cursorRing);
+let cx=0,cy=0,cxR=0,cyR=0;
+document.addEventListener('mousemove',e=>{
+  cx=e.clientX; cy=e.clientY;
+  cursorDot.style.left=cx+'px'; cursorDot.style.top=cy+'px';
+  cursorRing.style.left=cx+'px'; cursorRing.style.top=cy+'px';
+});
+document.querySelectorAll('a,button,.equip-card,.program-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursorRing.style.width='56px';cursorRing.style.height='56px';
+    cursorRing.style.borderColor='rgba(0,240,255,0.5)';
+    cursorDot.style.background='rgba(0,240,255,0.8)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursorRing.style.width='36px';cursorRing.style.height='36px';
+    cursorRing.style.borderColor='rgba(255,61,0,0.3)';
+    cursorDot.style.background='rgba(255,61,0,0.6)';
+  });
+});
+</script>
+</body>
+</html>
